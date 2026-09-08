@@ -209,6 +209,46 @@ impl BuilderRpcClient {
         Ok(info.path)
     }
 
+    /// Add a real file's bytes as a flat-CA store object -- matches `nix
+    /// store add-file`'s own default CA method (`ContentAddressMethod::
+    /// Raw::Flat`, NOT `NixArchive`), needed for byte-identical staging
+    /// parity with that CLI command's own store-path hash.
+    pub fn add_to_store_flat(&self, name: &str, bytes: &[u8]) -> Result<StorePath> {
+        let info = self.runtime.block_on(async {
+            let mut guard = self.pool.acquire().await?;
+            let source = BufReader::new(Cursor::new(bytes));
+            if self.in_drv {
+                guard
+                    .execute(|client| {
+                        client.add_to_store_scanning(
+                            name,
+                            ContentAddressMethodAlgorithm::Flat(
+                                harmonia_utils_hash::Algorithm::SHA256,
+                            ),
+                            source,
+                        )
+                    })
+                    .await
+            } else {
+                let refs = Default::default();
+                guard
+                    .execute(|client| {
+                        client.add_ca_to_store(
+                            name,
+                            ContentAddressMethodAlgorithm::Flat(
+                                harmonia_utils_hash::Algorithm::SHA256,
+                            ),
+                            &refs,
+                            false,
+                            source,
+                        )
+                    })
+                    .await
+            }
+        })?;
+        Ok(info.path)
+    }
+
     /// Build the given derived paths and return the store path each one
     /// resolves to, in input order. Only usable outside a `builder-rpc-v0`
     /// sandbox — the restricted allowlist does not include `BuildPaths`.
@@ -276,6 +316,23 @@ impl BuilderRpcClient {
                 .await
         })?;
         Ok(())
+    }
+
+    /// Checks whether `path` is already a valid, registered store path --
+    /// a real daemon RPC call (`Operation::IsValidPath`, already present
+    /// on the lower-level `harmonia_store_remote::DaemonStore` trait this
+    /// crate wraps, just not previously exposed here). Useful for
+    /// detecting whether a dependency is already resolved without a
+    /// filesystem check -- a store path registered mid-build inside a
+    /// `builder-rpc-v0` sandbox is not always locally `stat`-able from
+    /// within that same sandbox, so callers that need to know "does this
+    /// exist yet" should prefer this over a plain filesystem check.
+    pub fn is_valid_path(&self, path: &StorePath) -> Result<bool> {
+        let valid = self.runtime.block_on(async {
+            let mut guard = self.pool.acquire().await?;
+            guard.execute(|client| client.is_valid_path(path)).await
+        })?;
+        Ok(valid)
     }
 }
 

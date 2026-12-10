@@ -101,7 +101,7 @@ impl BuilderRpcClient {
     // Serialise a derivation and add it to the store.
     // Should be preferred to `add_to_store_text` for derivations,
     pub fn add_drv_to_store(&self, store_dir: &StoreDir, drv: &Derivation) -> Result<StorePath> {
-        let bytes = aterm::print_derivation_aterm(store_dir, drv);
+        let bytes = aterm::print_derivation_aterm(store_dir, &drv.clone().into_full());
         let refs: StorePathSet = drv.inputs.iter().map(|p| p.root_path().clone()).collect();
         let name = format!("{}.drv", drv.name);
         let info = self.runtime.block_on(async {

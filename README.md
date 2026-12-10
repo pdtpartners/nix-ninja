@@ -20,9 +20,8 @@ system that outputs ninja like CMake, meson, premake, gn, etc.
 ## Key features
 
 > [!IMPORTANT]
-> There are still major todos, and depends on experimental features from an
-> unreleased version of Nix. Come help us get nix-ninja to be useful day-to-day
-> and working with an official Nix release!
+> There are still major todos, and it depends on experimental features of Nix.
+> Come help us get nix-ninja to be useful day-to-day!
 
 - Parses `ninja.build` files and generates a derivation per compilation unit.
 - Stores build inputs & outputs in content-addressed derivations for granular
@@ -34,7 +33,7 @@ system that outputs ninja like CMake, meson, premake, gn, etc.
 
 ## Getting started
 
-First you need to use Nix 2.30 or later (newer than stable) and enable the
+First you need to use Nix 2.36 or later and enable the
 following experimental features:
 
 ```sh

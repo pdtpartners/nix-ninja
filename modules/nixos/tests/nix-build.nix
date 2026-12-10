@@ -84,7 +84,7 @@ in {
       nix-ninja-task
     ];
 
-    nix.package = self.inputs.nix.packages.${pkgs.stdenv.hostPlatform.system}.nix;
+    nix.package = pkgs.nixVersions.latest;
 
     nix.extraOptions = ''
       experimental-features = nix-command flakes dynamic-derivations ca-derivations recursive-nix

@@ -172,11 +172,11 @@
     "harmonia": {
       "flake": false,
       "locked": {
-        "lastModified": 1784734208,
-        "narHash": "sha256-fKJ0H/8sSkolq37PfWLsHX7evNWZE2AQRkgMgjg3bzc=",
+        "lastModified": 1796857991,
+        "narHash": "sha256-/WSyQ+eT568y2x6YeY7Z0nJpjGd0XC0XcTBQkN7/vSE=",
         "owner": "nix-community",
         "repo": "harmonia",
-        "rev": "b7c7777f422ff42ce637f6b2f356c2dbac2d3db4",
+        "rev": "8e72d0a67df29cbc1a06ae0085416fe229225293",
         "type": "github"
       },
       "original": {
